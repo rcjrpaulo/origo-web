@@ -1,0 +1,49 @@
+<template>
+  <div class="container">
+    <div class="card mt-3">
+      <div class="card-header">Login</div>
+      <div class="card-body">
+        <form action="#" @submit.prevent="login">
+          <p class="card-text">Entre com suas credenciais</p>
+
+          <input
+            v-model="email"
+            type="email"
+            required
+            class="form-control"
+            @invalid="mostraMsgDeErro('Email obrigatório !')"
+          />
+          <input
+            v-model="password"
+            type="password"
+            required
+            class="form-control"
+            @invalid="mostraMsgDeErro('Senha obrigatória !')"
+          />
+
+          <button class="btn btn-primary mt-3" type="submit">
+            Fazer Login
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+<script setup lang="ts">
+definePageMeta({ auth: 'guest' })
+
+const auth = useAuthStore()
+
+const email = ref('admin@admin.com')
+const password = ref('admin')
+
+async function login() {
+  try {
+    await auth.login({ email: email.value, password: password.value })
+
+    await navigateTo('/clientes')
+  } catch (err) {
+    mostraErroDaApi(err)
+  }
+}
+</script>
