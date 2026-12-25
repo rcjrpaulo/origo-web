@@ -15,7 +15,10 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=html"
   },
   "dependencies": {
     "@pinia/nuxt": "^1.0.4",
@@ -30,10 +33,15 @@
   },
   "devDependencies": {
     "@nuxt/eslint": "^1.17.0",
+    "@nuxt/test-utils": "^4.5.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vue/test-utils": "^2.6.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.4"
   }
 }

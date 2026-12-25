@@ -7,7 +7,7 @@
           <label for="nome">Nome</label>
           <input
             id="nome"
-            v-model="cliente.nome"
+            :value="cliente.nome"
             disabled
             type="text"
             class="form-control"
@@ -17,7 +17,7 @@
           <label for="email">Email</label>
           <input
             id="email"
-            v-model="cliente.email"
+            :value="cliente.email"
             disabled
             type="email"
             class="form-control"
@@ -27,8 +27,8 @@
           <label for="telefone">Telefone</label>
           <input
             id="telefone"
-            v-model="cliente.telefone"
             v-maska="'(##) #########'"
+            :value="cliente.telefone"
             disabled
             type="text"
             class="form-control"
@@ -38,7 +38,7 @@
           <label for="estado">Estado</label>
           <input
             id="estado"
-            v-model="cliente.estado"
+            :value="cliente.estado"
             disabled
             type="text"
             class="form-control"
@@ -48,7 +48,7 @@
           <label for="cidade">Cidade</label>
           <input
             id="cidade"
-            v-model="cliente.cidade"
+            :value="cliente.cidade"
             disabled
             type="text"
             class="form-control"
@@ -58,7 +58,7 @@
           <label for="data_de_nascimento">Data de Nascimento</label>
           <input
             id="data_de_nascimento"
-            v-model="cliente.data_de_nascimento"
+            :value="cliente.data_de_nascimento"
             disabled
             type="date"
             class="form-control"
@@ -68,7 +68,7 @@
           <label for="planos">Planos</label>
           <Multiselect
             id="planos"
-            v-model="cliente.planos"
+            :model-value="cliente.planos"
             disabled
             track-by="nome"
             label="nome"
@@ -88,6 +88,7 @@
 <script setup lang="ts">
 import Multiselect from 'vue-multiselect'
 import { vMaska } from 'maska/vue'
+import { mostraErroDaApi } from '~/utils/alerts'
 import type { Cliente, Plano } from '~/types'
 
 const { $api } = useNuxtApp()

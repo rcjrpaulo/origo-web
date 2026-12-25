@@ -30,7 +30,7 @@
   </div>
 </template>
 <script setup lang="ts">
-definePageMeta({ auth: 'guest' })
+import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts'
 
 const auth = useAuthStore()
 

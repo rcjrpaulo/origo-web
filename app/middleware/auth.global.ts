@@ -1,18 +1,14 @@
-declare module '#app' {
-  interface PageMeta {
-    /** `false` ou `'guest'`: página pública. Sem valor: exige login. */
-    auth?: false | 'guest'
-  }
-}
+/** Páginas que abrem sem login. Todas as outras exigem login. */
+const PAGINAS_PUBLICAS = ['/', '/login', '/register']
 
 /**
- * Proteção de rotas (mesma convenção do antigo middleware `auth`):
- * toda página exige login, exceto as marcadas com `auth: false` ou `'guest'`.
+ * Proteção de rotas (substitui o antigo middleware `auth` do @nuxtjs/auth):
+ * sem login, qualquer página que não seja pública manda para `/login`.
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   const auth = useAuthStore()
   await auth.init()
 
-  if (to.meta.auth === false || to.meta.auth === 'guest') return
+  if (PAGINAS_PUBLICAS.includes(to.path)) return
   if (!auth.loggedIn) return navigateTo('/login')
 })

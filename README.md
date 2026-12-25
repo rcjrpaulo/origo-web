@@ -15,6 +15,83 @@ telas e conversa com aquela API.
 - Estados e cidades vêm da API pública de localidades do IBGE
 - Páginas de clientes só abrem com login; sem login o app manda para `/login`
 
+## Regras de negócio
+
+O que o sistema faz, em palavras simples, e onde cada regra está no código.
+As regras marcadas com **(API)** são decididas pela origo-api; o front só
+mostra o resultado.
+
+### Login, cadastro e logout
+
+1. O login é feito com email e senha. Dando certo, a API devolve um token, o
+   app guarda esse token no cookie `origo_token` (30 dias), busca os dados do
+   usuário e abre a lista de clientes. — `app/stores/auth.ts` (`login`),
+   `app/pages/login.vue`
+2. Só conta como logado quem tem o token **e** os dados do usuário carregados.
+   — `app/stores/auth.ts` (`loggedIn`)
+3. Ao abrir ou recarregar o app com um token guardado, o app confere o token
+   na API. Se a API recusar, o token é descartado e a pessoa volta a ser
+   visitante. — `app/stores/auth.ts` (`init`)
+4. O cadastro pede nome, email e senha. Dando certo, o app já faz o login
+   sozinho e abre a lista de clientes. O email do usuário não pode repetir
+   **(API)**. — `app/pages/register.vue`
+5. O logout avisa a API, apaga o token e os dados do usuário e volta para o
+   login. Se a API não responder, a sessão local é apagada do mesmo jeito. —
+   `app/stores/auth.ts` (`logout`), `app/layouts/default.vue`
+6. Todo pedido para a API leva o token do usuário logado. —
+   `app/plugins/api.ts`
+
+### Páginas protegidas
+
+7. São públicas só a home (`/`), o login (`/login`) e o cadastro
+   (`/register`). Todas as outras páginas exigem login; sem login a pessoa é
+   mandada para `/login`. — `app/middleware/auth.global.ts`
+8. O menu muda conforme a sessão: visitante vê Home, Login e Cadastrar; logado
+   vê a saudação com o nome, Home, Logout e Clientes. —
+   `app/layouts/default.vue`
+
+### Clientes
+
+9. A lista de clientes vem em páginas (30 por página **(API)**), com um botão
+   por página. — `app/pages/clientes/index.vue`
+10. Todo cliente precisa de nome, email, telefone, estado, cidade e data de
+    nascimento. O formulário não envia sem eles e avisa qual está faltando. —
+    `app/pages/clientes/create.vue`, `app/pages/clientes/[id]/edit.vue`
+11. O email do cliente não pode repetir **(API)**. Se repetir, o app mostra o
+    erro e a pessoa continua no formulário.
+12. O telefone é digitado com a máscara `(##) #########`.
+13. Estado e cidade são escolhidos em listas que vêm do IBGE. Trocar o estado
+    recarrega as cidades. O que fica gravado é o **nome** do estado e o
+    **nome** da cidade.
+14. Na edição, o estado e a cidade já gravados vêm selecionados. —
+    `app/pages/clientes/[id]/edit.vue` (`fetchEstados`)
+15. A tela de ver cliente é só leitura. — `app/pages/clientes/[id]/show.vue`
+16. Para deletar, o app sempre pede confirmação antes. —
+    `app/pages/clientes/index.vue` (`deleteUser`)
+17. **Cliente do estado de São Paulo que tem o plano Free não pode ser
+    deletado (API).** Para esse cliente o botão Deletar nem aparece na lista
+    (a API manda `pode_deletar: false`); se o pedido chegar na API mesmo
+    assim, ela recusa e o app mostra o motivo.
+
+### Planos
+
+18. Os planos (Free, Basic e Plus nos dados de exemplo) vêm prontos da API. O
+    app não cria, edita nem apaga plano; só lista para escolher no cliente.
+19. Um cliente pode ter vários planos, um só ou nenhum: o campo de planos é o
+    único que não é obrigatório.
+20. Ao salvar o cliente, vale exatamente a lista de planos escolhida na tela:
+    o que foi tirado sai, o que foi marcado entra **(API)**. Não existe regra
+    de qual cliente pode ter qual plano.
+
+### Erros
+
+21. Quando a API recusa alguma coisa, o app mostra um alerta com o número do
+    erro e a mensagem que a API mandou. Sem mensagem, mostra "Houve um erro
+    inesperado"; sem resposta da API (fora do ar), mostra "Erro 500". —
+    `app/utils/alerts.ts`
+22. Campo obrigatório vazio mostra um alerta com o nome do campo (por exemplo
+    "Nome obrigatório !").
+
 ## Stack
 
 | O quê             | Versão                                                 |
@@ -28,6 +105,7 @@ telas e conversa com aquela API.
 | Seleção de planos | vue-multiselect 3                                      |
 | Máscara           | maska 3                                                |
 | Qualidade         | TypeScript 6, ESLint 10 (`@nuxt/eslint`), Prettier 3   |
+| Testes            | Vitest 5 + `@nuxt/test-utils` 4, cobertura mínima 99%  |
 | Node              | 24 (ou 22.22+)                                         |
 
 O token devolvido pelo login fica no cookie `origo_token` e é enviado como
@@ -65,12 +143,31 @@ NUXT_PUBLIC_API_BASE=https://minha-api.exemplo/api/v1 PORT=8080 npm run start
 Para hospedar como site estático, use `npm run generate` (saída em
 `.output/public`). Nesse caso a URL da API fica fixa no momento do build.
 
+## Testes
+
+Os testes ficam em `test/nuxt/` e rodam com Vitest dentro do ambiente do Nuxt
+(`@nuxt/test-utils`). Eles montam as páginas de verdade e trocam só duas
+coisas: a rede (um `fetch` falso que responde como a origo-api e o IBGE) e os
+alertas do SweetAlert. Não precisam da API no ar.
+
+```bash
+npm test             # roda tudo e mede a cobertura; falha se ficar abaixo de 99%
+npm run coverage     # o mesmo, e gera o relatório navegável em coverage/index.html
+npm run test:watch   # fica rodando enquanto você edita
+```
+
+A cobertura é medida sobre todo o código em `app/` (páginas, layout,
+middleware, plugin, store e utils) e precisa ficar em **99% ou mais** em
+statements, branches, functions e lines (`vitest.config.ts`). A única pasta
+fora da conta é `app/types/`, que só tem declarações de tipos e não gera
+código.
+
 ## Outros comandos
 
 ```bash
 npm run lint        # ESLint + conferência do Prettier
 npm run format      # formata o código com o Prettier
-npm run typecheck   # checagem de tipos (vue-tsc)
+npm run typecheck   # checagem de tipos (vue-tsc), inclui os testes
 ```
 
 ## Estrutura
@@ -84,4 +181,6 @@ app/
   stores/auth.ts             sessão: token, usuário, login e logout
   utils/alerts.ts            alertas de erro
 public/                      arquivos estáticos
+test/nuxt/                   testes (um arquivo por página ou peça)
+  helpers/                   API falsa, dados de exemplo e atalhos de sessão
 ```

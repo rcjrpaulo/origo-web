@@ -3,7 +3,21 @@
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
       <div class="container-fluid">
         <a class="navbar-brand" href="#">origo-web</a>
-        <div id="navbarSupportedContent" class="collapse navbar-collapse">
+        <button
+          class="navbar-toggler"
+          type="button"
+          aria-controls="navbarSupportedContent"
+          aria-label="Abrir menu"
+          :aria-expanded="menuAberto"
+          @click="menuAberto = !menuAberto"
+        >
+          <span class="navbar-toggler-icon" />
+        </button>
+        <div
+          id="navbarSupportedContent"
+          class="collapse navbar-collapse"
+          :class="{ show: menuAberto }"
+        >
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li v-if="auth.loggedIn" class="nav-item">
               <span class="nav-link"
@@ -52,6 +66,9 @@
 
 <script setup lang="ts">
 const auth = useAuthStore()
+
+// em telas pequenas o menu fica recolhido e abre por este botão
+const menuAberto = ref(false)
 
 async function logout() {
   await auth.logout()

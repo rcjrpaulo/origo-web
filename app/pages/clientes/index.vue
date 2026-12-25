@@ -63,6 +63,7 @@
 </template>
 <script setup lang="ts">
 import Swal from 'sweetalert2'
+import { mostraErroDaApi } from '~/utils/alerts'
 import type { Cliente, Paginado } from '~/types'
 
 const { $api } = useNuxtApp()
@@ -71,10 +72,15 @@ const clientes = ref<Cliente[]>([])
 const page = ref(1)
 const totalPages = ref(1)
 
-async function fetchClientes() {
+async function fetchClientes(): Promise<void> {
   const response = await $api<Paginado<Cliente>>('/clientes', {
     query: { page: page.value },
   })
+  // a página atual deixou de existir (ex.: deletou o último cliente dela)
+  if (page.value > 1 && page.value > response.meta.last_page) {
+    return updatePage(response.meta.last_page)
+  }
+
   clientes.value = response.data
   totalPages.value = response.meta.last_page
 }

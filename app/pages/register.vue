@@ -35,7 +35,7 @@
   </div>
 </template>
 <script setup lang="ts">
-definePageMeta({ auth: false })
+import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts'
 
 const { $api } = useNuxtApp()
 const auth = useAuthStore()

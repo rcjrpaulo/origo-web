@@ -114,6 +114,7 @@
 import Swal from 'sweetalert2'
 import Multiselect from 'vue-multiselect'
 import { vMaska } from 'maska/vue'
+import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts'
 import type { Cliente, Localidade, Plano } from '~/types'
 
 const IBGE = 'https://servicodados.ibge.gov.br/api/v1/localidades'
