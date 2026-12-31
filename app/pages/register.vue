@@ -8,6 +8,7 @@
 
           <input
             v-model="name"
+            aria-label="Nome"
             required
             type="text"
             class="form-control"
@@ -15,6 +16,7 @@
           />
           <input
             v-model="email"
+            aria-label="Email"
             required
             type="email"
             class="form-control"
@@ -22,6 +24,7 @@
           />
           <input
             v-model="password"
+            aria-label="Senha"
             required
             type="password"
             class="form-control"

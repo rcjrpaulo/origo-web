@@ -24,7 +24,15 @@
                   <NuxtLink class="btn btn-primary" :to="`/clientes/${cliente.id}/show`"> Ver </NuxtLink>
                   <NuxtLink class="btn btn-warning" :to="`/clientes/${cliente.id}/edit`"> Editar </NuxtLink>
 
-                  <span v-if="cliente.pode_deletar" class="btn btn-danger" @click="deleteUser(cliente.id)">
+                  <span
+                    v-if="cliente.pode_deletar"
+                    class="btn btn-danger"
+                    role="button"
+                    tabindex="0"
+                    @click="deleteUser(cliente.id)"
+                    @keydown.enter="deleteUser(cliente.id)"
+                    @keydown.space.prevent="deleteUser(cliente.id)"
+                  >
                     Deletar
                   </span>
                 </td>
@@ -38,7 +46,13 @@
               :key="pageNumber"
               class="btn"
               :class="pageNumber === page ? 'btn-primary' : 'btn-default'"
+              role="button"
+              tabindex="0"
+              :aria-label="`Página ${pageNumber}`"
+              :aria-current="pageNumber === page ? 'page' : undefined"
               @click="updatePage(pageNumber)"
+              @keydown.enter="updatePage(pageNumber)"
+              @keydown.space.prevent="updatePage(pageNumber)"
               >{{ pageNumber }}</span
             >
           </div>

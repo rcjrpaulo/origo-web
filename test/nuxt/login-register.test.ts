@@ -126,3 +126,11 @@ describe('página de cadastro', () => {
     }
   });
 });
+
+it('os campos de login e cadastro têm nome para leitores de tela', async () => {
+  const nomes = async (pagina: typeof Login | typeof Register, route: string) =>
+    (await mountSuspended(pagina, { route })).findAll('input').map(campo => campo.attributes('aria-label'));
+
+  expect(await nomes(Login, '/login')).toEqual(['Email', 'Senha']);
+  expect(await nomes(Register, '/register')).toEqual(['Nome', 'Email', 'Senha']);
+});

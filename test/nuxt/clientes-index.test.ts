@@ -174,4 +174,35 @@ describe('lista de clientes', () => {
     expect(Swal.fire).toHaveBeenCalledExactlyOnceWith('Erro 401', 'Unauthenticated.', 'error');
     expect(wrapper.findAll('tbody tr')).toHaveLength(0);
   });
+
+  it('pelo teclado: Enter e Espaço trocam de página, e a página atual é anunciada', async () => {
+    const api = fakeApi();
+    api.on('GET', '/clientes?page=1', { body: paginaDeClientes([clienteMg], 2) });
+    api.on('GET', '/clientes?page=2', { body: paginaDeClientes([clienteSpFree], 2) });
+    const wrapper = await abreLista();
+    const pagina = (n: number) => wrapper.find(`[aria-label="Página ${n}"]`);
+    expect(pagina(1).attributes()).toMatchObject({ role: 'button', tabindex: '0', 'aria-current': 'page' });
+    expect(pagina(2).attributes('aria-current')).toBeUndefined();
+
+    await pagina(2).trigger('keydown.enter');
+    await flushPromises();
+    expect(pagina(2).attributes('aria-current')).toBe('page');
+
+    await pagina(1).trigger('keydown.space');
+    await flushPromises();
+    expect(pagina(1).attributes('aria-current')).toBe('page');
+  });
+
+  it.each(['keydown.enter', 'keydown.space'])('pelo teclado: %s em Deletar também pede confirmação', async tecla => {
+    const api = fakeApi();
+    api.on('GET', '/clientes?page=1', { body: paginaDeClientes([clienteMg]) });
+    const wrapper = await abreLista();
+    vi.mocked(Swal.fire).mockResolvedValueOnce({ isConfirmed: false } as never);
+
+    await wrapper.find('.btn-danger').trigger(tecla);
+    await flushPromises();
+
+    expect(Swal.fire).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Tem certeza ?' }));
+    expect(api.calls.filter(c => c.method === 'DELETE')).toHaveLength(0);
+  });
 });
