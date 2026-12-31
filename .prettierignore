@@ -1,5 +1,10 @@
 .nuxt
 .output
 dist
+coverage
 node_modules
 package-lock.json
+
+# Iguais em todos os repositórios: não formatar aqui
+docs/agents/skills
+.claude/skills

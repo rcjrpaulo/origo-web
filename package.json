@@ -13,12 +13,22 @@
     "preview": "nuxt preview",
     "start": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
-    "lint": "eslint . && prettier --check .",
+    "prepare": "husky",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "nuxt typecheck",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage --coverage.reporter=text --coverage.reporter=html"
+  },
+  "lint-staged": {
+    "*.{ts,vue,mjs}": [
+      "eslint --fix --max-warnings 0 --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,css,yml,md}": "prettier --write"
   },
   "dependencies": {
     "@pinia/nuxt": "^1.0.4",
@@ -39,6 +49,8 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
