@@ -21,29 +21,27 @@
             @invalid="mostraMsgDeErro('Senha obrigatória !')"
           />
 
-          <button class="btn btn-primary mt-3" type="submit">
-            Fazer Login
-          </button>
+          <button class="btn btn-primary mt-3" type="submit">Fazer Login</button>
         </form>
       </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts'
+import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts';
 
-const auth = useAuthStore()
+const auth = useAuthStore();
 
-const email = ref('admin@admin.com')
-const password = ref('admin')
+const email = ref('admin@admin.com');
+const password = ref('admin');
 
 async function login() {
   try {
-    await auth.login({ email: email.value, password: password.value })
+    await auth.login({ email: email.value, password: password.value });
 
-    await navigateTo('/clientes')
+    await navigateTo('/clientes');
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 </script>

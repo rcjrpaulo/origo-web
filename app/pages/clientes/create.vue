@@ -49,11 +49,7 @@
               @change="fetchCidades"
               @invalid="mostraMsgDeErro('Estado obrigatória !')"
             >
-              <option
-                v-for="estado in estados"
-                :key="estado.id"
-                :value="estado.id"
-              >
+              <option v-for="estado in estados" :key="estado.id" :value="estado.id">
                 {{ estado.nome }}
               </option>
             </select>
@@ -68,11 +64,7 @@
               class="form-control"
               @invalid="mostraMsgDeErro('Cidade obrigatória !')"
             >
-              <option
-                v-for="cidade in cidades"
-                :key="cidade.id"
-                :value="cidade.nome"
-              >
+              <option v-for="cidade in cidades" :key="cidade.id" :value="cidade.nome">
                 {{ cidade.nome }}
               </option>
             </select>
@@ -111,15 +103,15 @@
 </template>
 
 <script setup lang="ts">
-import Swal from 'sweetalert2'
-import Multiselect from 'vue-multiselect'
-import { vMaska } from 'maska/vue'
-import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts'
-import type { Localidade, Plano } from '~/types'
+import Swal from 'sweetalert2';
+import Multiselect from 'vue-multiselect';
+import { vMaska } from 'maska/vue';
+import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts';
+import type { Localidade, Plano } from '~/types';
 
-const IBGE = 'https://servicodados.ibge.gov.br/api/v1/localidades'
+const IBGE = 'https://servicodados.ibge.gov.br/api/v1/localidades';
 
-const { $api } = useNuxtApp()
+const { $api } = useNuxtApp();
 
 const form = reactive({
   nome: '',
@@ -129,61 +121,59 @@ const form = reactive({
   cidade: '',
   data_de_nascimento: '',
   planos: [] as Plano[],
-})
-const estadoSelecionado = ref<number | null>(null)
-const planos = ref<Plano[]>([])
-const estados = ref<Localidade[]>([])
-const cidades = ref<Localidade[]>([])
+});
+const estadoSelecionado = ref<number | null>(null);
+const planos = ref<Plano[]>([]);
+const estados = ref<Localidade[]>([]);
+const cidades = ref<Localidade[]>([]);
 
 async function criarCliente() {
   try {
-    const estado = estados.value.find((e) => e.id === estadoSelecionado.value)
+    const estado = estados.value.find(e => e.id === estadoSelecionado.value);
     if (estado) {
-      form.estado = estado.nome
+      form.estado = estado.nome;
     }
 
     await $api('/clientes', {
       method: 'POST',
-      body: { ...form, planos: form.planos.map((plano) => plano.id) },
-    })
+      body: { ...form, planos: form.planos.map(plano => plano.id) },
+    });
 
-    Swal.fire('Sucesso !', 'Cliente criado com sucesso !', 'success')
+    Swal.fire('Sucesso !', 'Cliente criado com sucesso !', 'success');
 
-    await navigateTo('/clientes')
+    await navigateTo('/clientes');
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
 async function fetchPlanos() {
   try {
-    const response = await $api<{ data: Plano[] }>('/planos')
-    planos.value = response.data
+    const response = await $api<{ data: Plano[] }>('/planos');
+    planos.value = response.data;
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
 async function fetchEstados() {
   try {
-    estados.value = await $fetch<Localidade[]>(`${IBGE}/estados`)
+    estados.value = await $fetch<Localidade[]>(`${IBGE}/estados`);
   } catch (error) {
-    Swal.fire('Erro !', String(error), 'error')
+    Swal.fire('Erro !', String(error), 'error');
   }
 }
 
 async function fetchCidades() {
   try {
-    cidades.value = await $fetch<Localidade[]>(
-      `${IBGE}/estados/${estadoSelecionado.value}/municipios`,
-    )
+    cidades.value = await $fetch<Localidade[]>(`${IBGE}/estados/${estadoSelecionado.value}/municipios`);
   } catch (error) {
-    Swal.fire('Erro !', String(error), 'error')
+    Swal.fire('Erro !', String(error), 'error');
   }
 }
 
 onMounted(() => {
-  fetchPlanos()
-  fetchEstados()
-})
+  fetchPlanos();
+  fetchEstados();
+});
 </script>

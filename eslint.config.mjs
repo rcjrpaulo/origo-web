@@ -1,6 +1,6 @@
 // @ts-check
-import eslintConfigPrettier from 'eslint-config-prettier'
-import withNuxt from './.nuxt/eslint.config.mjs'
+import eslintConfigPrettier from 'eslint-config-prettier';
+import withNuxt from './.nuxt/eslint.config.mjs';
 
 // Regras do Nuxt + limites do projeto + desliga o que conflita com o Prettier
 export default withNuxt(
@@ -21,5 +21,5 @@ export default withNuxt(
   },
   { files: ['app/**'], rules: { 'no-console': 'error' } },
   { files: ['test/**'], rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' } },
-  eslintConfigPrettier,
-)
+  eslintConfigPrettier
+);

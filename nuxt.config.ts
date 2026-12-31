@@ -7,10 +7,7 @@ export default defineNuxtConfig({
 
   modules: ['@pinia/nuxt', '@nuxt/eslint'],
 
-  css: [
-    'bootstrap/dist/css/bootstrap.min.css',
-    'vue-multiselect/dist/vue-multiselect.css',
-  ],
+  css: ['bootstrap/dist/css/bootstrap.min.css', 'vue-multiselect/dist/vue-multiselect.css'],
 
   runtimeConfig: {
     public: {
@@ -31,4 +28,4 @@ export default defineNuxtConfig({
       link: [{ rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
     },
   },
-})
+});

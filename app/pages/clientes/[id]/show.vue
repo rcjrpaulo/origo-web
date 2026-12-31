@@ -5,23 +5,11 @@
       <div v-if="cliente" class="card-body">
         <div class="my-2">
           <label for="nome">Nome</label>
-          <input
-            id="nome"
-            :value="cliente.nome"
-            disabled
-            type="text"
-            class="form-control"
-          />
+          <input id="nome" :value="cliente.nome" disabled type="text" class="form-control" />
         </div>
         <div class="my-2">
           <label for="email">Email</label>
-          <input
-            id="email"
-            :value="cliente.email"
-            disabled
-            type="email"
-            class="form-control"
-          />
+          <input id="email" :value="cliente.email" disabled type="email" class="form-control" />
         </div>
         <div class="my-2">
           <label for="telefone">Telefone</label>
@@ -36,23 +24,11 @@
         </div>
         <div class="my-2">
           <label for="estado">Estado</label>
-          <input
-            id="estado"
-            :value="cliente.estado"
-            disabled
-            type="text"
-            class="form-control"
-          />
+          <input id="estado" :value="cliente.estado" disabled type="text" class="form-control" />
         </div>
         <div class="my-2">
           <label for="cidade">Cidade</label>
-          <input
-            id="cidade"
-            :value="cliente.cidade"
-            disabled
-            type="text"
-            class="form-control"
-          />
+          <input id="cidade" :value="cliente.cidade" disabled type="text" class="form-control" />
         </div>
         <div class="my-2">
           <label for="data_de_nascimento">Data de Nascimento</label>
@@ -86,39 +62,37 @@
 </template>
 
 <script setup lang="ts">
-import Multiselect from 'vue-multiselect'
-import { vMaska } from 'maska/vue'
-import { mostraErroDaApi } from '~/utils/alerts'
-import type { Cliente, Plano } from '~/types'
+import Multiselect from 'vue-multiselect';
+import { vMaska } from 'maska/vue';
+import { mostraErroDaApi } from '~/utils/alerts';
+import type { Cliente, Plano } from '~/types';
 
-const { $api } = useNuxtApp()
-const route = useRoute()
+const { $api } = useNuxtApp();
+const route = useRoute();
 
-const cliente = ref<Cliente | null>(null)
-const planos = ref<Plano[]>([])
+const cliente = ref<Cliente | null>(null);
+const planos = ref<Plano[]>([]);
 
 async function fetchCliente() {
   try {
-    const response = await $api<{ data: Cliente }>(
-      `/clientes/${route.params.id}`,
-    )
-    cliente.value = response.data
+    const response = await $api<{ data: Cliente }>(`/clientes/${route.params.id}`);
+    cliente.value = response.data;
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
 async function fetchPlanos() {
   try {
-    const response = await $api<{ data: Plano[] }>('/planos')
-    planos.value = response.data
+    const response = await $api<{ data: Plano[] }>('/planos');
+    planos.value = response.data;
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
 onMounted(() => {
-  fetchCliente()
-  fetchPlanos()
-})
+  fetchCliente();
+  fetchPlanos();
+});
 </script>

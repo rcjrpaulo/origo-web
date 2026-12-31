@@ -35,27 +35,27 @@
   </div>
 </template>
 <script setup lang="ts">
-import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts'
+import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts';
 
-const { $api } = useNuxtApp()
-const auth = useAuthStore()
+const { $api } = useNuxtApp();
+const auth = useAuthStore();
 
-const name = ref('teste')
-const email = ref('teste@teste.com')
-const password = ref('admin')
+const name = ref('teste');
+const email = ref('teste@teste.com');
+const password = ref('admin');
 
 async function register() {
   try {
     await $api('/auth/register', {
       method: 'POST',
       body: { name: name.value, email: email.value, password: password.value },
-    })
+    });
 
-    await auth.login({ email: email.value, password: password.value })
+    await auth.login({ email: email.value, password: password.value });
 
-    await navigateTo('/clientes')
+    await navigateTo('/clientes');
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 </script>

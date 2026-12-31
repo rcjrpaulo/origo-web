@@ -21,24 +21,10 @@
                 <td>{{ cliente.nome }}</td>
                 <td>{{ cliente.email }}</td>
                 <td>
-                  <NuxtLink
-                    class="btn btn-primary"
-                    :to="`/clientes/${cliente.id}/show`"
-                  >
-                    Ver
-                  </NuxtLink>
-                  <NuxtLink
-                    class="btn btn-warning"
-                    :to="`/clientes/${cliente.id}/edit`"
-                  >
-                    Editar
-                  </NuxtLink>
+                  <NuxtLink class="btn btn-primary" :to="`/clientes/${cliente.id}/show`"> Ver </NuxtLink>
+                  <NuxtLink class="btn btn-warning" :to="`/clientes/${cliente.id}/edit`"> Editar </NuxtLink>
 
-                  <span
-                    v-if="cliente.pode_deletar"
-                    class="btn btn-danger"
-                    @click="deleteUser(cliente.id)"
-                  >
+                  <span v-if="cliente.pode_deletar" class="btn btn-danger" @click="deleteUser(cliente.id)">
                     Deletar
                   </span>
                 </td>
@@ -62,32 +48,32 @@
   </div>
 </template>
 <script setup lang="ts">
-import Swal from 'sweetalert2'
-import { mostraErroDaApi } from '~/utils/alerts'
-import type { Cliente, Paginado } from '~/types'
+import Swal from 'sweetalert2';
+import { mostraErroDaApi } from '~/utils/alerts';
+import type { Cliente, Paginado } from '~/types';
 
-const { $api } = useNuxtApp()
+const { $api } = useNuxtApp();
 
-const clientes = ref<Cliente[]>([])
-const page = ref(1)
-const totalPages = ref(1)
+const clientes = ref<Cliente[]>([]);
+const page = ref(1);
+const totalPages = ref(1);
 
 async function fetchClientes(): Promise<void> {
   const response = await $api<Paginado<Cliente>>('/clientes', {
     query: { page: page.value },
-  })
+  });
   // a página atual deixou de existir (ex.: deletou o último cliente dela)
   if (page.value > 1 && page.value > response.meta.last_page) {
-    return updatePage(response.meta.last_page)
+    return updatePage(response.meta.last_page);
   }
 
-  clientes.value = response.data
-  totalPages.value = response.meta.last_page
+  clientes.value = response.data;
+  totalPages.value = response.meta.last_page;
 }
 
 async function updatePage(selectedPage: number) {
-  page.value = selectedPage
-  await fetchClientes()
+  page.value = selectedPage;
+  await fetchClientes();
 }
 
 async function deleteUser(id: number) {
@@ -100,18 +86,18 @@ async function deleteUser(id: number) {
     cancelButtonColor: '#d33',
     confirmButtonText: 'Sim, deletar !',
     cancelButtonText: 'Não',
-  })
-  if (!result.isConfirmed) return
+  });
+  if (!result.isConfirmed) return;
 
   try {
-    await $api(`/clientes/${id}`, { method: 'DELETE' })
-    await fetchClientes()
+    await $api(`/clientes/${id}`, { method: 'DELETE' });
+    await fetchClientes();
 
-    Swal.fire('Sucesso !', 'O cliente foi deletado com sucesso !', 'success')
+    Swal.fire('Sucesso !', 'O cliente foi deletado com sucesso !', 'success');
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
-onMounted(() => fetchClientes().catch(mostraErroDaApi))
+onMounted(() => fetchClientes().catch(mostraErroDaApi));
 </script>

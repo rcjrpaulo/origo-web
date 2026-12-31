@@ -49,11 +49,7 @@
               @change="fetchCidades"
               @invalid="mostraMsgDeErro('Estado obrigatória !')"
             >
-              <option
-                v-for="estado in estados"
-                :key="estado.id"
-                :value="estado.id"
-              >
+              <option v-for="estado in estados" :key="estado.id" :value="estado.id">
                 {{ estado.nome }}
               </option>
             </select>
@@ -68,11 +64,7 @@
               class="form-control"
               @invalid="mostraMsgDeErro('Cidade obrigatória !')"
             >
-              <option
-                v-for="cidade in cidades"
-                :key="cidade.id"
-                :value="cidade.nome"
-              >
+              <option v-for="cidade in cidades" :key="cidade.id" :value="cidade.nome">
                 {{ cidade.nome }}
               </option>
             </select>
@@ -111,97 +103,93 @@
 </template>
 
 <script setup lang="ts">
-import Swal from 'sweetalert2'
-import Multiselect from 'vue-multiselect'
-import { vMaska } from 'maska/vue'
-import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts'
-import type { Cliente, Localidade, Plano } from '~/types'
+import Swal from 'sweetalert2';
+import Multiselect from 'vue-multiselect';
+import { vMaska } from 'maska/vue';
+import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts';
+import type { Cliente, Localidade, Plano } from '~/types';
 
-const IBGE = 'https://servicodados.ibge.gov.br/api/v1/localidades'
+const IBGE = 'https://servicodados.ibge.gov.br/api/v1/localidades';
 
-const { $api } = useNuxtApp()
-const route = useRoute()
+const { $api } = useNuxtApp();
+const route = useRoute();
 
-const cliente = ref<Cliente | null>(null)
-const estadoSelecionado = ref<number | null>(null)
-const planos = ref<Plano[]>([])
-const estados = ref<Localidade[]>([])
-const cidades = ref<Localidade[]>([])
+const cliente = ref<Cliente | null>(null);
+const estadoSelecionado = ref<number | null>(null);
+const planos = ref<Plano[]>([]);
+const estados = ref<Localidade[]>([]);
+const cidades = ref<Localidade[]>([]);
 
 async function atualizarCliente() {
-  if (!cliente.value) return
+  if (!cliente.value) return;
 
   try {
-    const estado = estados.value.find((e) => e.id === estadoSelecionado.value)
+    const estado = estados.value.find(e => e.id === estadoSelecionado.value);
     if (estado) {
-      cliente.value.estado = estado.nome
+      cliente.value.estado = estado.nome;
     }
 
     await $api(`/clientes/${cliente.value.id}`, {
       method: 'PUT',
       body: {
         ...cliente.value,
-        planos: cliente.value.planos.map((plano) => plano.id),
+        planos: cliente.value.planos.map(plano => plano.id),
       },
-    })
-    Swal.fire('Sucesso !', 'Cliente atualizado com sucesso !', 'success')
+    });
+    Swal.fire('Sucesso !', 'Cliente atualizado com sucesso !', 'success');
 
-    await navigateTo('/clientes')
+    await navigateTo('/clientes');
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
 async function fetchCliente() {
   try {
-    const response = await $api<{ data: Cliente }>(
-      `/clientes/${route.params.id}`,
-    )
-    cliente.value = response.data
+    const response = await $api<{ data: Cliente }>(`/clientes/${route.params.id}`);
+    cliente.value = response.data;
 
-    await fetchEstados()
+    await fetchEstados();
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
 async function fetchPlanos() {
   try {
-    const response = await $api<{ data: Plano[] }>('/planos')
-    planos.value = response.data
+    const response = await $api<{ data: Plano[] }>('/planos');
+    planos.value = response.data;
   } catch (err) {
-    mostraErroDaApi(err)
+    mostraErroDaApi(err);
   }
 }
 
 async function fetchEstados() {
   try {
-    estados.value = await $fetch<Localidade[]>(`${IBGE}/estados`)
+    estados.value = await $fetch<Localidade[]>(`${IBGE}/estados`);
   } catch (error) {
-    Swal.fire('Erro !', String(error), 'error')
-    return
+    Swal.fire('Erro !', String(error), 'error');
+    return;
   }
 
   // seleciona o estado já gravado no cliente e carrega as cidades dele
-  const atual = estados.value.find((e) => e.nome === cliente.value?.estado)
+  const atual = estados.value.find(e => e.nome === cliente.value?.estado);
   if (atual) {
-    estadoSelecionado.value = atual.id
-    await fetchCidades()
+    estadoSelecionado.value = atual.id;
+    await fetchCidades();
   }
 }
 
 async function fetchCidades() {
   try {
-    cidades.value = await $fetch<Localidade[]>(
-      `${IBGE}/estados/${estadoSelecionado.value}/municipios`,
-    )
+    cidades.value = await $fetch<Localidade[]>(`${IBGE}/estados/${estadoSelecionado.value}/municipios`);
   } catch (error) {
-    Swal.fire('Erro !', String(error), 'error')
+    Swal.fire('Erro !', String(error), 'error');
   }
 }
 
 onMounted(() => {
-  fetchCliente()
-  fetchPlanos()
-})
+  fetchCliente();
+  fetchPlanos();
+});
 </script>
