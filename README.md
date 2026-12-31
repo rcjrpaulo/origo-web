@@ -1,11 +1,21 @@
 # origo-web
 
 Front-end de um cadastro simples de **clientes e planos**, com login. É o par do
-projeto [origo-api](../origo-api) (Laravel + Sanctum): este projeto só mostra as
+projeto [origo-api](https://github.com/rcjrpaulo/origo-api) (Laravel + Sanctum): este projeto só mostra as
 telas e conversa com aquela API.
 
 > Projeto de 2021 (Nuxt 2), atualizado em **dezembro de 2026** para as versões
 > atuais de tudo. As telas, o fluxo de login e as rotas continuam os mesmos.
+
+## Telas
+
+Prints do projeto rodando localmente, com dados fictícios.
+
+<img src="docs/prints/clientes.png" alt="Lista de clientes com os botões ver, editar e deletar" width="800">
+
+| Login | Novo cliente | Ver cliente |
+| --- | --- | --- |
+| <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-cliente.png" alt="Formulário de criação de cliente" height="300"> | <img src="docs/prints/cliente.png" alt="Dados de um cliente" height="300"> |
 
 ## O que tem
 
