@@ -13,8 +13,8 @@ Prints do projeto rodando localmente, com dados fictícios.
 
 <img src="docs/prints/clientes.png" alt="Lista de clientes com os botões ver, editar e deletar" width="800">
 
-| Login | Novo cliente | Ver cliente |
-| --- | --- | --- |
+| Login                                                              | Novo cliente                                                                                 | Ver cliente                                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-cliente.png" alt="Formulário de criação de cliente" height="300"> | <img src="docs/prints/cliente.png" alt="Dados de um cliente" height="300"> |
 
 ## O que tem
