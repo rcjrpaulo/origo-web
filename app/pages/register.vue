@@ -9,6 +9,7 @@
           <input
             v-model="name"
             aria-label="Nome"
+            placeholder="Nome"
             required
             type="text"
             class="form-control"
@@ -17,6 +18,7 @@
           <input
             v-model="email"
             aria-label="Email"
+            placeholder="Email"
             required
             type="email"
             class="form-control"
@@ -25,6 +27,7 @@
           <input
             v-model="password"
             aria-label="Senha"
+            placeholder="Senha"
             required
             type="password"
             class="form-control"
@@ -43,9 +46,9 @@ import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts';
 const { $api } = useNuxtApp();
 const auth = useAuthStore();
 
-const name = ref('teste');
-const email = ref('teste@teste.com');
-const password = ref('admin');
+const name = ref('');
+const email = ref('');
+const password = ref('');
 
 async function register() {
   try {

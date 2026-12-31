@@ -127,6 +127,20 @@ describe('página de cadastro', () => {
   });
 });
 
+it('login e cadastro abrem vazios, com o nome de cada campo à vista', async () => {
+  for (const [pagina, route] of [
+    [Login, '/login'],
+    [Register, '/register'],
+  ] as const) {
+    const campos = (await mountSuspended(pagina, { route })).findAll('input');
+
+    for (const campo of campos) {
+      expect(campo.element.value).toBe('');
+      expect(campo.attributes('placeholder')).toBe(campo.attributes('aria-label'));
+    }
+  }
+});
+
 it('os campos de login e cadastro têm nome para leitores de tela', async () => {
   const nomes = async (pagina: typeof Login | typeof Register, route: string) =>
     (await mountSuspended(pagina, { route })).findAll('input').map(campo => campo.attributes('aria-label'));
