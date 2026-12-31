@@ -21,6 +21,9 @@ export interface Cliente {
   planos: Plano[];
 }
 
+/** O que o formulário preenche: o cliente sem o que só a API decide */
+export type DadosDoCliente = Omit<Cliente, 'id' | 'pode_deletar'>;
+
 /** Resposta paginada do Laravel (ResourceCollection + paginate) */
 export interface Paginado<T> {
   data: T[];

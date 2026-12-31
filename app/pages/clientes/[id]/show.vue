@@ -64,35 +64,7 @@
 <script setup lang="ts">
 import Multiselect from 'vue-multiselect';
 import { vMaska } from 'maska/vue';
-import { mostraErroDaApi } from '~/utils/alerts';
-import type { Cliente, Plano } from '~/types';
 
-const { $api } = useNuxtApp();
-const route = useRoute();
-
-const cliente = ref<Cliente | null>(null);
-const planos = ref<Plano[]>([]);
-
-async function fetchCliente() {
-  try {
-    const response = await $api<{ data: Cliente }>(`/clientes/${route.params.id}`);
-    cliente.value = response.data;
-  } catch (err) {
-    mostraErroDaApi(err);
-  }
-}
-
-async function fetchPlanos() {
-  try {
-    const response = await $api<{ data: Plano[] }>('/planos');
-    planos.value = response.data;
-  } catch (err) {
-    mostraErroDaApi(err);
-  }
-}
-
-onMounted(() => {
-  fetchCliente();
-  fetchPlanos();
-});
+const { cliente } = useCliente();
+const { planos } = usePlanos();
 </script>

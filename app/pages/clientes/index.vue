@@ -16,7 +16,7 @@
             </thead>
 
             <tbody>
-              <tr v-for="(cliente, index) in clientes" :key="index">
+              <tr v-for="cliente in clientes" :key="cliente.id">
                 <td>{{ cliente.id }}</td>
                 <td>{{ cliente.nome }}</td>
                 <td>{{ cliente.email }}</td>
@@ -37,7 +37,7 @@
               v-for="pageNumber in totalPages"
               :key="pageNumber"
               class="btn"
-              :class="pageNumber == page ? 'btn-primary' : 'btn-default'"
+              :class="pageNumber === page ? 'btn-primary' : 'btn-default'"
               @click="updatePage(pageNumber)"
               >{{ pageNumber }}</span
             >
