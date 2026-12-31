@@ -21,4 +21,5 @@ As páginas são montadas de verdade. Só a rede e os alertas do SweetAlert são
 - Todo teste de envio confere o corpo inteiro. Todo fluxo tem o caso de recusa da API.
 - Mudou o contrato da origo-api? Mude `helpers/dados.ts` e `app/types/` juntos.
 
-O happy-dom não calcula layout e não barra o envio de campo obrigatório vazio. Isso se confere no navegador.
+O happy-dom não calcula layout, e `trigger('submit')` não passa pela validação dos campos obrigatórios. Os dois se conferem
+no navegador.

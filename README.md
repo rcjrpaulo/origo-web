@@ -1,10 +1,12 @@
 # origo-web
 
+[![CI](https://github.com/rcjrpaulo/origo-web/actions/workflows/ci.yml/badge.svg)](https://github.com/rcjrpaulo/origo-web/actions/workflows/ci.yml)
+
 Front-end de um cadastro simples de **clientes e planos**, com login. É o par do
 projeto [origo-api](https://github.com/rcjrpaulo/origo-api) (Laravel + Sanctum): este projeto só mostra as
 telas e conversa com aquela API.
 
-> Projeto de 2021 (Nuxt 2), atualizado em **dezembro de 2026** para as versões
+> Projeto de estudo de 2021 (Nuxt 2), atualizado em **dezembro de 2026** para as versões
 > atuais de tudo. As telas, o fluxo de login e as rotas continuam os mesmos.
 
 ## Telas
@@ -16,6 +18,16 @@ Prints do projeto rodando localmente, com dados fictícios.
 | Login                                                              | Novo cliente                                                                                 | Ver cliente                                                                |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | <img src="docs/prints/login.png" alt="Tela de login" height="300"> | <img src="docs/prints/novo-cliente.png" alt="Formulário de criação de cliente" height="300"> | <img src="docs/prints/cliente.png" alt="Dados de um cliente" height="300"> |
+
+## Destaques técnicos
+
+- **Um formulário para criar e editar:** recebe o cliente por prop e devolve os dados num evento; as páginas cuidam só da
+  chamada da API.
+- **Testes montam as páginas de verdade** e trocam só a rede. Conferem o corpo enviado à API e o que aparece quando ela
+  recusa. Cobertura mínima de 99% no CI.
+- **Sessão com Pinia e cookie**, conferida na API ao recarregar, e rotas fechadas por padrão: página nova já nasce
+  exigindo login.
+- **TypeScript também nos testes e nos templates**, checado em cada PR junto com lint e build.
 
 ## O que tem
 
@@ -66,7 +78,7 @@ mostra o resultado.
    por página. — `app/pages/clientes/index.vue`
 10. Todo cliente precisa de nome, email, telefone, estado, cidade e data de
     nascimento. O formulário não envia sem eles e avisa qual está faltando. —
-    `app/pages/clientes/create.vue`, `app/pages/clientes/[id]/edit.vue`
+    `app/components/ClienteForm.vue`
 11. O email do cliente não pode repetir **(API)**. Se repetir, o app mostra o
     erro e a pessoa continua no formulário.
 12. O telefone é digitado com a máscara `(##) #########`.
@@ -74,7 +86,7 @@ mostra o resultado.
     recarrega as cidades. O que fica gravado é o **nome** do estado e o
     **nome** da cidade.
 14. Na edição, o estado e a cidade já gravados vêm selecionados. —
-    `app/pages/clientes/[id]/edit.vue` (`fetchEstados`)
+    `app/components/ClienteForm.vue` (`preenche`)
 15. A tela de ver cliente é só leitura. — `app/pages/clientes/[id]/show.vue`
 16. Para deletar, o app sempre pede confirmação antes. —
     `app/pages/clientes/index.vue` (`deleteUser`)
@@ -167,29 +179,38 @@ npm run test:watch   # fica rodando enquanto você edita
 ```
 
 A cobertura é medida sobre todo o código em `app/` (páginas, layout,
-middleware, plugin, store e utils) e precisa ficar em **99% ou mais** em
+componente, composables, middleware, plugin, store e utils) e precisa ficar em **99% ou mais** em
 statements, branches, functions e lines (`vitest.config.ts`). A única pasta
 fora da conta é `app/types/`, que só tem declarações de tipos e não gera
 código.
 
-## Outros comandos
+## Desenvolvimento
 
 ```bash
-npm run lint        # ESLint + conferência do Prettier
-npm run format      # formata o código com o Prettier
-npm run typecheck   # checagem de tipos (vue-tsc), inclui os testes
+npm run lint          # ESLint + conferência do Prettier (lint:fix corrige)
+npm run format        # formata o código (format:check só confere)
+npm run typecheck     # checagem de tipos (vue-tsc), inclui os testes
 ```
+
+O Husky confere a mensagem do commit (Conventional Commits), os arquivos alterados e, antes do push, lint, tipos e
+testes. O CI repete tudo e faz o build.
+
+Guia do projeto, para pessoas e agentes de IA: [AGENTS.md](AGENTS.md). Decisões e responsabilidade de cada pasta:
+[docs/agents/architecture.md](docs/agents/architecture.md).
 
 ## Estrutura
 
 ```
 app/
+  components/ClienteForm.vue formulário de criar e editar cliente
+  composables/               buscas: planos, cliente e localidades do IBGE
   layouts/default.vue        menu do topo
   middleware/auth.global.ts  proteção das rotas
   pages/                     index, login, register, clientes/*
   plugins/api.ts             cliente HTTP da API ($api)
   stores/auth.ts             sessão: token, usuário, login e logout
-  utils/alerts.ts            alertas de erro
+  types/                     formatos que a API devolve
+  utils/                     alertas de erro e conversão do cliente para a API
 public/                      arquivos estáticos
 test/nuxt/                   testes (um arquivo por página ou peça)
   helpers/                   API falsa, dados de exemplo e atalhos de sessão
