@@ -93,7 +93,7 @@ async function updatePage(selectedPage: number) {
 async function deleteUser(id: number) {
   const result = await Swal.fire({
     title: 'Tem certeza ?',
-    text: 'Você está preste a deletar um cliente',
+    text: 'Você está prestes a deletar um cliente',
     icon: 'warning',
     showCancelButton: true,
     confirmButtonColor: '#3085d6',

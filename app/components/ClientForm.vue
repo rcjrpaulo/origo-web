@@ -44,7 +44,7 @@
           name="state"
           class="form-control"
           @change="fetchCities(selectedStateId)"
-          @invalid="showErrorMessage('Estado obrigatória !')"
+          @invalid="showErrorMessage('Estado obrigatório !')"
         >
           <option v-for="state in states" :key="state.id" :value="state.id">
             {{ state.nome }}

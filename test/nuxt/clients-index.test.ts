@@ -85,7 +85,7 @@ describe('client list', () => {
 
     expect(vi.mocked(Swal.fire).mock.calls[0]![0]).toMatchObject({
       title: 'Tem certeza ?',
-      text: 'Você está preste a deletar um cliente',
+      text: 'Você está prestes a deletar um cliente',
       showCancelButton: true,
     });
     expect(api.callsTo('DELETE', '/clients/7')).toHaveLength(1);

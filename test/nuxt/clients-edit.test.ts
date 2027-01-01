@@ -163,7 +163,7 @@ describe('edit client', () => {
       ['#name', 'Nome obrigatório !'],
       ['#email', 'Email obrigatório !'],
       ['#phone', 'Telefone obrigatório !'],
-      ['#state', 'Estado obrigatória !'],
+      ['#state', 'Estado obrigatório !'],
       ['#city', 'Cidade obrigatória !'],
       ['#birth_date', 'Data de Nascimento obrigatória !'],
     ] as const;
