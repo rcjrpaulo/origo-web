@@ -1,6 +1,6 @@
 /**
- * `$api`: cliente HTTP da origo-api (substitui o antigo @nuxtjs/axios).
- * Usa a URL base do runtime config e envia o token do usuário logado.
+ * `$api`: HTTP client for origo-api (replaces the old @nuxtjs/axios).
+ * Uses the base URL from the runtime config and sends the token of the logged-in user.
  */
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig();

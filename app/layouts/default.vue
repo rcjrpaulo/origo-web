@@ -8,12 +8,12 @@
           type="button"
           aria-controls="navbarSupportedContent"
           aria-label="Abrir menu"
-          :aria-expanded="menuAberto"
-          @click="menuAberto = !menuAberto"
+          :aria-expanded="menuOpen"
+          @click="menuOpen = !menuOpen"
         >
           <span class="navbar-toggler-icon" />
         </button>
-        <div id="navbarSupportedContent" class="collapse navbar-collapse" :class="{ show: menuAberto }">
+        <div id="navbarSupportedContent" class="collapse navbar-collapse" :class="{ show: menuOpen }">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li v-if="auth.loggedIn" class="nav-item">
               <span class="nav-link"
@@ -37,7 +37,7 @@
             </li>
 
             <li>
-              <NuxtLink v-if="auth.loggedIn" class="nav-link" to="/clientes">Clientes</NuxtLink>
+              <NuxtLink v-if="auth.loggedIn" class="nav-link" to="/clients">Clientes</NuxtLink>
             </li>
           </ul>
         </div>
@@ -51,8 +51,8 @@
 <script setup lang="ts">
 const auth = useAuthStore();
 
-// em telas pequenas o menu fica recolhido e abre por este botão
-const menuAberto = ref(false);
+// on small screens the menu is collapsed and this button opens it
+const menuOpen = ref(false);
 
 async function logout() {
   await auth.logout();

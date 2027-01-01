@@ -13,7 +13,7 @@
             type="email"
             required
             class="form-control"
-            @invalid="mostraMsgDeErro('Email obrigatório !')"
+            @invalid="showErrorMessage('Email obrigatório !')"
           />
           <input
             v-model="password"
@@ -22,7 +22,7 @@
             type="password"
             required
             class="form-control"
-            @invalid="mostraMsgDeErro('Senha obrigatória !')"
+            @invalid="showErrorMessage('Senha obrigatória !')"
           />
 
           <button class="btn btn-primary mt-3" type="submit">Fazer Login</button>
@@ -32,7 +32,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts';
+import { showApiError, showErrorMessage } from '~/utils/alerts';
 
 const auth = useAuthStore();
 
@@ -43,9 +43,9 @@ async function login() {
   try {
     await auth.login({ email: email.value, password: password.value });
 
-    await navigateTo('/clientes');
+    await navigateTo('/clients');
   } catch (err) {
-    mostraErroDaApi(err);
+    showApiError(err);
   }
 }
 </script>

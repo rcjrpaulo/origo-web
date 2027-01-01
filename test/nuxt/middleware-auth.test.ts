@@ -1,69 +1,69 @@
 import { describe, expect, it } from 'vitest';
 import { fakeApi } from './helpers/fakeApi';
-import { usuario } from './helpers/dados';
-import { caminhoAtual } from './helpers/rota';
-import { entrar } from './helpers/sessao';
+import { user } from './helpers/fixtures';
+import { currentPath } from './helpers/route';
+import { logIn } from './helpers/session';
 
-const protegidas = ['/clientes', '/clientes/create', '/clientes/1/show', '/clientes/1/edit'];
-const publicas = ['/', '/login', '/register'];
+const protectedPages = ['/clients', '/clients/create', '/clients/1/show', '/clients/1/edit'];
+const publicPages = ['/', '/login', '/register'];
 
-describe('proteção de rotas (middleware auth)', () => {
-  it.each(protegidas)('sem login, %s manda para /login', async rota => {
-    await useRouter().push(rota);
+describe('route protection (auth middleware)', () => {
+  it.each(protectedPages)('without a login, %s redirects to /login', async path => {
+    await useRouter().push(path);
 
-    expect(caminhoAtual()).toBe('/login');
+    expect(currentPath()).toBe('/login');
   });
 
-  it.each(publicas)('sem login, %s abre normalmente', async rota => {
-    await useRouter().push(rota);
+  it.each(publicPages)('without a login, %s opens normally', async path => {
+    await useRouter().push(path);
 
-    expect(caminhoAtual()).toBe(rota);
+    expect(currentPath()).toBe(path);
   });
 
-  it.each(protegidas)('com login, %s abre normalmente', async rota => {
-    entrar();
+  it.each(protectedPages)('with a login, %s opens normally', async path => {
+    logIn();
 
-    await useRouter().push(rota);
+    await useRouter().push(path);
 
-    expect(caminhoAtual()).toBe(rota);
+    expect(currentPath()).toBe(path);
   });
 
-  it('com login, /login e /register continuam acessíveis', async () => {
-    entrar();
+  it('with a login, /login and /register are still accessible', async () => {
+    logIn();
 
     await useRouter().push('/login');
-    expect(caminhoAtual()).toBe('/login');
+    expect(currentPath()).toBe('/login');
 
     await useRouter().push('/register');
-    expect(caminhoAtual()).toBe('/register');
+    expect(currentPath()).toBe('/register');
   });
 
-  it('restaura a sessão do token salvo antes de decidir', async () => {
+  it('restores the session of the stored token before deciding', async () => {
     const api = fakeApi();
-    api.on('GET', '/auth/user', { body: { user: usuario } });
+    api.on('GET', '/auth/user', { body: { user: user } });
     const auth = useAuthStore();
-    auth.token = '1|salvo';
+    auth.token = '1|stored';
     auth.ready = false;
 
-    await useRouter().push('/clientes');
+    await useRouter().push('/clients');
 
-    expect(caminhoAtual()).toBe('/clientes');
+    expect(currentPath()).toBe('/clients');
     expect(auth.loggedIn).toBe(true);
   });
 
-  it('token salvo inválido: descarta e manda para /login', async () => {
+  it('invalid stored token: discards it and redirects to /login', async () => {
     const api = fakeApi();
     api.on('GET', '/auth/user', {
       status: 401,
       body: { error: 'Unauthenticated.' },
     });
     const auth = useAuthStore();
-    auth.token = '1|invalido';
+    auth.token = '1|invalid';
     auth.ready = false;
 
-    await useRouter().push('/clientes');
+    await useRouter().push('/clients');
 
-    expect(caminhoAtual()).toBe('/login');
+    expect(currentPath()).toBe('/login');
     expect(auth.token).toBeNull();
   });
 });

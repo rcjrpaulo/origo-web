@@ -3,7 +3,7 @@
     <div class="card mt-3">
       <div class="card-header">Clientes</div>
       <div class="card-body">
-        <NuxtLink class="btn btn-primary" to="/clientes/create">Criar</NuxtLink>
+        <NuxtLink class="btn btn-primary" to="/clients/create">Criar</NuxtLink>
         <div class="table-responsive">
           <table class="table table-striped table-hover">
             <thead>
@@ -16,22 +16,22 @@
             </thead>
 
             <tbody>
-              <tr v-for="cliente in clientes" :key="cliente.id">
-                <td>{{ cliente.id }}</td>
-                <td>{{ cliente.nome }}</td>
-                <td>{{ cliente.email }}</td>
+              <tr v-for="client in clients" :key="client.id">
+                <td>{{ client.id }}</td>
+                <td>{{ client.name }}</td>
+                <td>{{ client.email }}</td>
                 <td>
-                  <NuxtLink class="btn btn-primary" :to="`/clientes/${cliente.id}/show`"> Ver </NuxtLink>
-                  <NuxtLink class="btn btn-warning" :to="`/clientes/${cliente.id}/edit`"> Editar </NuxtLink>
+                  <NuxtLink class="btn btn-primary" :to="`/clients/${client.id}/show`"> Ver </NuxtLink>
+                  <NuxtLink class="btn btn-warning" :to="`/clients/${client.id}/edit`"> Editar </NuxtLink>
 
                   <span
-                    v-if="cliente.pode_deletar"
+                    v-if="client.can_delete"
                     class="btn btn-danger"
                     role="button"
                     tabindex="0"
-                    @click="deleteUser(cliente.id)"
-                    @keydown.enter="deleteUser(cliente.id)"
-                    @keydown.space.prevent="deleteUser(cliente.id)"
+                    @click="deleteUser(client.id)"
+                    @keydown.enter="deleteUser(client.id)"
+                    @keydown.space.prevent="deleteUser(client.id)"
                   >
                     Deletar
                   </span>
@@ -63,31 +63,31 @@
 </template>
 <script setup lang="ts">
 import Swal from 'sweetalert2';
-import { mostraErroDaApi } from '~/utils/alerts';
-import type { Cliente, Paginado } from '~/types';
+import { showApiError } from '~/utils/alerts';
+import type { Client, Paginated } from '~/types';
 
 const { $api } = useNuxtApp();
 
-const clientes = ref<Cliente[]>([]);
+const clients = ref<Client[]>([]);
 const page = ref(1);
 const totalPages = ref(1);
 
-async function fetchClientes(): Promise<void> {
-  const response = await $api<Paginado<Cliente>>('/clientes', {
+async function fetchClients(): Promise<void> {
+  const response = await $api<Paginated<Client>>('/clients', {
     query: { page: page.value },
   });
-  // a página atual deixou de existir (ex.: deletou o último cliente dela)
+  // the current page no longer exists (e.g. its last client was deleted)
   if (page.value > 1 && page.value > response.meta.last_page) {
     return updatePage(response.meta.last_page);
   }
 
-  clientes.value = response.data;
+  clients.value = response.data;
   totalPages.value = response.meta.last_page;
 }
 
 async function updatePage(selectedPage: number) {
   page.value = selectedPage;
-  await fetchClientes();
+  await fetchClients();
 }
 
 async function deleteUser(id: number) {
@@ -104,14 +104,14 @@ async function deleteUser(id: number) {
   if (!result.isConfirmed) return;
 
   try {
-    await $api(`/clientes/${id}`, { method: 'DELETE' });
-    await fetchClientes();
+    await $api(`/clients/${id}`, { method: 'DELETE' });
+    await fetchClients();
 
     Swal.fire('Sucesso !', 'O cliente foi deletado com sucesso !', 'success');
   } catch (err) {
-    mostraErroDaApi(err);
+    showApiError(err);
   }
 }
 
-onMounted(() => fetchClientes().catch(mostraErroDaApi));
+onMounted(() => fetchClients().catch(showApiError));
 </script>

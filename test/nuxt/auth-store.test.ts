@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 import { fakeApi } from './helpers/fakeApi';
-import { usuario } from './helpers/dados';
+import { user } from './helpers/fixtures';
 
-describe('sessão (store auth)', () => {
-  it('login guarda o token, busca o usuário e passa a estar logado', async () => {
+describe('session (auth store)', () => {
+  it('login stores the token, fetches the user and becomes logged in', async () => {
     const api = fakeApi();
     api.on('POST', '/auth/login', { body: { token: '1|abc' } });
-    api.on('GET', '/auth/user', { body: { user: usuario } });
+    api.on('GET', '/auth/user', { body: { user: user } });
     const auth = useAuthStore();
     expect(auth.loggedIn).toBe(false);
 
@@ -18,17 +18,17 @@ describe('sessão (store auth)', () => {
       password: 'admin',
     });
     expect(auth.token).toBe('1|abc');
-    expect(auth.user).toEqual(usuario);
+    expect(auth.user).toEqual(user);
     expect(auth.loggedIn).toBe(true);
-    // o usuário é buscado já com o token novo
-    const pedidoDoUsuario = api.callsTo('GET', '/auth/user')[0]!;
-    expect(pedidoDoUsuario.headers.get('authorization')).toBe('Bearer 1|abc');
-    // e o token fica no cookie, para sobreviver ao recarregar a página
+    // the user is already fetched with the new token
+    const userRequest = api.callsTo('GET', '/auth/user')[0]!;
+    expect(userRequest.headers.get('authorization')).toBe('Bearer 1|abc');
+    // and the token stays in the cookie, to survive a page reload
     await nextTick();
     expect(document.cookie).toContain('origo_token=1%7Cabc');
   });
 
-  it('login com credenciais erradas: propaga o erro e continua deslogado', async () => {
+  it('login with wrong credentials: propagates the error and stays logged out', async () => {
     const api = fakeApi();
     api.on('POST', '/auth/login', {
       status: 422,
@@ -36,7 +36,7 @@ describe('sessão (store auth)', () => {
     });
     const auth = useAuthStore();
 
-    await expect(auth.login({ email: 'admin@admin.com', password: 'errada' })).rejects.toMatchObject({
+    await expect(auth.login({ email: 'admin@admin.com', password: 'wrong' })).rejects.toMatchObject({
       data: { error: expect.any(String) },
     });
 
@@ -45,30 +45,30 @@ describe('sessão (store auth)', () => {
     expect(api.callsTo('GET', '/auth/user')).toHaveLength(0);
   });
 
-  it('só está logado com token E usuário', () => {
+  it('is logged in only with a token AND a user', () => {
     const auth = useAuthStore();
     auth.token = '1|abc';
     expect(auth.loggedIn).toBe(false);
 
-    auth.user = usuario;
+    auth.user = user;
     expect(auth.loggedIn).toBe(true);
 
     auth.token = null;
     expect(auth.loggedIn).toBe(false);
   });
 
-  it('logout avisa a API e limpa token, usuário e cookie', async () => {
+  it('logout notifies the API and clears token, user and cookie', async () => {
     const api = fakeApi();
     api.on('POST', '/auth/login', { body: { token: '1|abc' } });
-    api.on('GET', '/auth/user', { body: { user: usuario } });
+    api.on('GET', '/auth/user', { body: { user: user } });
     api.on('POST', '/auth/logout', { status: 204 });
     const auth = useAuthStore();
     await auth.login({ email: 'admin@admin.com', password: 'admin' });
 
     await auth.logout();
 
-    const pedido = api.callsTo('POST', '/auth/logout')[0]!;
-    expect(pedido.headers.get('authorization')).toBe('Bearer 1|abc');
+    const request = api.callsTo('POST', '/auth/logout')[0]!;
+    expect(request.headers.get('authorization')).toBe('Bearer 1|abc');
     expect(auth.token).toBeNull();
     expect(auth.user).toBeNull();
     expect(auth.loggedIn).toBe(false);
@@ -76,15 +76,15 @@ describe('sessão (store auth)', () => {
     expect(document.cookie).not.toContain('origo_token=1');
   });
 
-  it('logout limpa a sessão local mesmo se a API recusar (token já inválido)', async () => {
+  it('logout clears the local session even if the API refuses (token already invalid)', async () => {
     const api = fakeApi();
     api.on('POST', '/auth/logout', {
       status: 401,
       body: { error: 'Unauthenticated.' },
     });
     const auth = useAuthStore();
-    auth.token = '1|vencido';
-    auth.user = usuario;
+    auth.token = '1|expired';
+    auth.user = user;
 
     await expect(auth.logout()).resolves.toBeUndefined();
 
@@ -92,8 +92,8 @@ describe('sessão (store auth)', () => {
     expect(auth.user).toBeNull();
   });
 
-  describe('init (restaura a sessão ao abrir o app)', () => {
-    it('sem token salvo: não chama a API e fica como visitante', async () => {
+  describe('init (restores the session when the app opens)', () => {
+    it('without a stored token: does not call the API and stays a visitor', async () => {
       const api = fakeApi();
       const auth = useAuthStore();
       auth.ready = false;
@@ -105,28 +105,28 @@ describe('sessão (store auth)', () => {
       expect(auth.loggedIn).toBe(false);
     });
 
-    it('com token válido salvo: busca o usuário e fica logado', async () => {
+    it('with a valid stored token: fetches the user and is logged in', async () => {
       const api = fakeApi();
-      api.on('GET', '/auth/user', { body: { user: usuario } });
+      api.on('GET', '/auth/user', { body: { user: user } });
       const auth = useAuthStore();
-      auth.token = '1|salvo';
+      auth.token = '1|stored';
       auth.ready = false;
 
       await auth.init();
 
-      expect(auth.user).toEqual(usuario);
+      expect(auth.user).toEqual(user);
       expect(auth.loggedIn).toBe(true);
       expect(auth.ready).toBe(true);
     });
 
-    it('com token inválido salvo: descarta o token', async () => {
+    it('with an invalid stored token: discards the token', async () => {
       const api = fakeApi();
       api.on('GET', '/auth/user', {
         status: 401,
         body: { error: 'Unauthenticated.' },
       });
       const auth = useAuthStore();
-      auth.token = '1|invalido';
+      auth.token = '1|invalid';
       auth.ready = false;
 
       await auth.init();
@@ -136,11 +136,11 @@ describe('sessão (store auth)', () => {
       expect(auth.ready).toBe(true);
     });
 
-    it('roda só uma vez', async () => {
+    it('runs only once', async () => {
       const api = fakeApi();
-      api.on('GET', '/auth/user', { body: { user: usuario } });
+      api.on('GET', '/auth/user', { body: { user: user } });
       const auth = useAuthStore();
-      auth.token = '1|salvo';
+      auth.token = '1|stored';
       auth.ready = false;
 
       await auth.init();

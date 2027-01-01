@@ -1,36 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { API, fakeApi } from './helpers/fakeApi';
-import { entrar } from './helpers/sessao';
+import { logIn } from './helpers/session';
 
-describe('cliente HTTP da API ($api)', () => {
-  it('usa a URL base do runtime config (padrão: API local, com /api/v1 uma vez só)', async () => {
+describe('API HTTP client ($api)', () => {
+  it('uses the base URL from the runtime config (default: local API, with /api/v1 only once)', async () => {
     const api = fakeApi();
-    api.on('GET', '/planos', { body: { data: [] } });
+    api.on('GET', '/plans', { body: { data: [] } });
 
-    await useNuxtApp().$api('/planos');
+    await useNuxtApp().$api('/plans');
 
     expect(useRuntimeConfig().public.apiBase).toBe('http://127.0.0.1:8000/api/v1');
-    expect(api.calls[0]!.url).toBe(`${API}/planos`);
-    expect(api.calls[0]!.url).toBe('http://127.0.0.1:8000/api/v1/planos');
+    expect(api.calls[0]!.url).toBe(`${API}/plans`);
+    expect(api.calls[0]!.url).toBe('http://127.0.0.1:8000/api/v1/plans');
   });
 
-  it('pede JSON e, sem login, não envia Authorization', async () => {
+  it('asks for JSON and, without a login, does not send Authorization', async () => {
     const api = fakeApi();
-    api.on('GET', '/planos', { body: { data: [] } });
+    api.on('GET', '/plans', { body: { data: [] } });
 
-    await useNuxtApp().$api('/planos');
+    await useNuxtApp().$api('/plans');
 
     expect(api.calls[0]!.headers.get('accept')).toBe('application/json');
     expect(api.calls[0]!.headers.has('authorization')).toBe(false);
   });
 
-  it('logado, envia o token como Bearer em toda chamada', async () => {
+  it('logged in, sends the token as Bearer in every call', async () => {
     const api = fakeApi();
-    api.on('GET', '/planos', { body: { data: [] } });
-    entrar();
+    api.on('GET', '/plans', { body: { data: [] } });
+    logIn();
 
-    await useNuxtApp().$api('/planos');
+    await useNuxtApp().$api('/plans');
 
-    expect(api.calls[0]!.headers.get('authorization')).toBe('Bearer token-de-teste');
+    expect(api.calls[0]!.headers.get('authorization')).toBe('Bearer test-token');
   });
 });

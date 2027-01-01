@@ -1,13 +1,13 @@
 import type { User } from '~/types';
 
-interface Credenciais {
+interface Credentials {
   email: string;
   password: string;
 }
 
 /**
- * Sessão do usuário (substitui o antigo @nuxtjs/auth, esquema `local`):
- * o token do Sanctum fica num cookie e vai como `Authorization: Bearer`.
+ * User session (replaces the old @nuxtjs/auth, `local` scheme):
+ * the Sanctum token is kept in a cookie and sent as `Authorization: Bearer`.
  */
 export const useAuthStore = defineStore('auth', () => {
   const nuxtApp = useNuxtApp();
@@ -31,10 +31,10 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = response.user;
   }
 
-  async function login(credenciais: Credenciais) {
+  async function login(credentials: Credentials) {
     const response = await nuxtApp.$api<{ token: string }>('/auth/login', {
       method: 'POST',
-      body: credenciais,
+      body: credentials,
     });
     token.value = response.token;
     await fetchUser();
@@ -44,12 +44,12 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       await nuxtApp.$api('/auth/logout', { method: 'POST' });
     } catch {
-      // token já inválido na API: basta limpar a sessão local
+      // token already invalid in the API: clearing the local session is enough
     }
     reset();
   }
 
-  /** Restaura a sessão a partir do cookie (uma vez, na primeira navegação) */
+  /** Restores the session from the cookie (once, on the first navigation) */
   async function init() {
     if (ready.value) return;
     if (token.value) {

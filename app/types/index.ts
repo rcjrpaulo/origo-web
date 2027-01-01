@@ -4,34 +4,34 @@ export interface User {
   email: string;
 }
 
-export interface Plano {
+export interface Plan {
   id: number;
-  nome: string;
+  name: string;
 }
 
-export interface Cliente {
+export interface Client {
   id: number;
-  nome: string;
+  name: string;
   email: string;
-  telefone: string;
-  estado: string;
-  cidade: string;
-  data_de_nascimento: string;
-  pode_deletar?: boolean;
-  planos: Plano[];
+  phone: string;
+  state: string;
+  city: string;
+  birth_date: string;
+  can_delete?: boolean;
+  plans: Plan[];
 }
 
-/** O que o formulário preenche: o cliente sem o que só a API decide */
-export type DadosDoCliente = Omit<Cliente, 'id' | 'pode_deletar'>;
+/** What the form fills in: the client without what only the API decides */
+export type ClientData = Omit<Client, 'id' | 'can_delete'>;
 
-/** Resposta paginada do Laravel (ResourceCollection + paginate) */
-export interface Paginado<T> {
+/** Laravel paginated response (ResourceCollection + paginate) */
+export interface Paginated<T> {
   data: T[];
   meta: { last_page: number };
 }
 
-/** Estado e município da API de localidades do IBGE */
-export interface Localidade {
+/** State and municipality from the IBGE locations API (`nome` is the field name of that API) */
+export interface IbgeLocation {
   id: number;
   nome: string;
 }

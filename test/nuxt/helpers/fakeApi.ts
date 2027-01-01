@@ -19,9 +19,9 @@ export interface Call {
 const full = (url: string) => (url.startsWith('http') ? url : API + url);
 
 /**
- * Troca o `fetch` global por um roteador em memória, com as rotas e os
- * formatos de resposta da origo-api. O `$api` e o `$fetch` reais continuam
- * sendo usados pelo código testado.
+ * Replaces the global `fetch` with an in-memory router, with the routes and
+ * response formats of origo-api. The real `$api` and `$fetch` are still
+ * used by the code under test.
  */
 export function fakeApi() {
   const calls: Call[] = [];
@@ -38,9 +38,9 @@ export function fakeApi() {
 
     const handler = routes.get(`${call.method} ${call.url}`);
     if (!handler) {
-      // rota não registrada no teste: responde um erro fácil de reconhecer
+      // route not registered in the test: answers an error that is easy to recognize
       return json(599, {
-        error: `rota inesperada: ${call.method} ${call.url}`,
+        error: `path inesperada: ${call.method} ${call.url}`,
       });
     }
     const { status = 200, body } = await handler(call);
@@ -49,17 +49,17 @@ export function fakeApi() {
 
   return {
     calls,
-    /** Registra a resposta de `METHOD url` (url completa ou caminho da API) */
+    /** Registers the response of `METHOD url` (full url or API path) */
     on(method: string, url: string, reply: Reply | Handler = {}) {
       routes.set(`${method} ${full(url)}`, typeof reply === 'function' ? reply : () => reply);
     },
-    /** Simula a API fora do ar (erro de rede, sem resposta HTTP) */
+    /** Simulates the API being down (network error, no HTTP response) */
     offline(method: string, url: string) {
       this.on(method, url, () => {
         throw new TypeError('Failed to fetch');
       });
     },
-    /** Chamadas feitas para `METHOD url` */
+    /** Calls made to `METHOD url` */
     callsTo(method: string, url: string) {
       return calls.filter(c => c.method === method && c.url === full(url));
     },

@@ -1,14 +1,14 @@
-/** Páginas que abrem sem login. Todas as outras exigem login. */
-const PAGINAS_PUBLICAS = ['/', '/login', '/register'];
+/** Pages that open without a login. All the others require one. */
+const PUBLIC_PAGES = ['/', '/login', '/register'];
 
 /**
- * Proteção de rotas (substitui o antigo middleware `auth` do @nuxtjs/auth):
- * sem login, qualquer página que não seja pública manda para `/login`.
+ * Route protection (replaces the old `auth` middleware from @nuxtjs/auth):
+ * without a login, any page that is not public redirects to `/login`.
  */
 export default defineNuxtRouteMiddleware(async to => {
   const auth = useAuthStore();
   await auth.init();
 
-  if (PAGINAS_PUBLICAS.includes(to.path)) return;
+  if (PUBLIC_PAGES.includes(to.path)) return;
   if (!auth.loggedIn) return navigateTo('/login');
 });

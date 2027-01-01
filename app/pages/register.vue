@@ -13,7 +13,7 @@
             required
             type="text"
             class="form-control"
-            @invalid="mostraMsgDeErro('Nome obrigatório !')"
+            @invalid="showErrorMessage('Nome obrigatório !')"
           />
           <input
             v-model="email"
@@ -22,7 +22,7 @@
             required
             type="email"
             class="form-control"
-            @invalid="mostraMsgDeErro('Email obrigatório !')"
+            @invalid="showErrorMessage('Email obrigatório !')"
           />
           <input
             v-model="password"
@@ -31,7 +31,7 @@
             required
             type="password"
             class="form-control"
-            @invalid="mostraMsgDeErro('Senha obrigatória !')"
+            @invalid="showErrorMessage('Senha obrigatória !')"
           />
 
           <button type="submit" class="btn btn-primary mt-3">Cadastrar</button>
@@ -41,7 +41,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { mostraErroDaApi, mostraMsgDeErro } from '~/utils/alerts';
+import { showApiError, showErrorMessage } from '~/utils/alerts';
 
 const { $api } = useNuxtApp();
 const auth = useAuthStore();
@@ -59,9 +59,9 @@ async function register() {
 
     await auth.login({ email: email.value, password: password.value });
 
-    await navigateTo('/clientes');
+    await navigateTo('/clients');
   } catch (err) {
-    mostraErroDaApi(err);
+    showApiError(err);
   }
 }
 </script>
