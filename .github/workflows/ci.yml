@@ -12,12 +12,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verificar:
-    name: Lint, tipos, testes e build
+  verify:
+    name: Lint, types, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Actions oficiais presas ao commit da versão (o Dependabot atualiza).
+      # Official actions pinned to the commit of the version (Dependabot updates them).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      # Gera .nuxt/, de onde saem a configuração do ESLint e os tipos.
+      # Generates .nuxt/, the source of the ESLint configuration and of the types.
       - run: npx nuxt prepare
       - run: npm run lint
       - run: npm run format:check

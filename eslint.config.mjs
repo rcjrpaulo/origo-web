@@ -2,7 +2,7 @@
 import eslintConfigPrettier from 'eslint-config-prettier';
 import withNuxt from './.nuxt/eslint.config.mjs';
 
-// Regras do Nuxt + limites do projeto + desliga o que conflita com o Prettier
+// Nuxt rules + project limits + turns off what conflicts with Prettier
 export default withNuxt(
   {
     linterOptions: { reportUnusedDisableDirectives: 'error' },

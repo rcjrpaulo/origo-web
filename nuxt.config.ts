@@ -2,7 +2,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-24',
 
-  // SPA, como no projeto original (Nuxt 2 com `ssr: false`)
+  // SPA, as in the original project (Nuxt 2 with `ssr: false`)
   ssr: false,
 
   modules: ['@pinia/nuxt', '@nuxt/eslint'],
@@ -11,7 +11,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      // Sobrescreva com a variavel de ambiente NUXT_PUBLIC_API_BASE
+      // Override with the NUXT_PUBLIC_API_BASE environment variable
       apiBase: 'http://127.0.0.1:8000/api/v1',
     },
   },

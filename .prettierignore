@@ -5,6 +5,6 @@ coverage
 node_modules
 package-lock.json
 
-# Iguais em todos os repositórios: não formatar aqui
+# Identical in every repository: do not format them here
 docs/agents/skills
 .claude/skills
