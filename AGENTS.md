@@ -1,83 +1,90 @@
-# origo-web — guia para agentes
+# origo-web — guide for agents
 
-Front-end de estudo: cadastro de clientes e planos, com login. SPA em Nuxt que conversa com a
-[origo-api](https://github.com/rcjrpaulo/origo-api) (Laravel + Sanctum). As regras de negócio, numeradas, estão no
+Study front end: management of clients and plans, with login. A Nuxt SPA that talks to
+[origo-api](https://github.com/rcjrpaulo/origo-api) (Laravel + Sanctum). The business rules, numbered, are in
 `README.md`.
 
-| Arquivo                                | Quando ler                                                      |
-| -------------------------------------- | --------------------------------------------------------------- |
-| `README.md`, seção "Regras de negócio" | Antes de mudar qualquer comportamento                           |
-| `docs/agents/architecture.md`          | Antes de criar página, componente, composable ou chamada de API |
-| `docs/agents/testing.md`               | Antes de escrever ou mudar teste                                |
-| `docs/agents/skills/`                  | Guias de planejar, implementar, revisar, testar e simplificar   |
+| File                                  | When to read                                              |
+| ------------------------------------- | --------------------------------------------------------- |
+| `README.md`, section "Business rules" | Before changing any behavior                              |
+| `docs/agents/architecture.md`         | Before creating a page, component, composable or API call |
+| `docs/agents/testing.md`              | Before writing or changing a test                         |
+| `docs/agents/skills/`                 | Guides to plan, implement, review, test and simplify      |
 
-## Restrições absolutas
+## Language
 
-- **O contrato é da origo-api.** Não mude caminho, método ou corpo de chamada sem a mudança existir lá.
-- **A regra é decidida pela API.** O front mostra o resultado: quem pode ser deletado vem em `pode_deletar`, nunca de uma
-  conta feita aqui.
-- **`origo_token` é o nome do cookie da sessão.** Trocar desloga todo mundo.
-- **Estado e cidade são gravados pelo nome**, não pelo id do IBGE.
-- **`ssr: false` fica.** Buscas e sessão contam com o navegador; ligar o SSR exige rever as duas.
-- **Dado fictício em teste, print e exemplo.** O repositório é público.
+Code, routes, tests, documentation and commits are in English. Everything the user reads on the screen (labels, buttons,
+alerts, `aria-label`) stays in Portuguese, and the tests check it in Portuguese.
+
+## Absolute constraints
+
+- **The contract belongs to origo-api.** Do not change the path, method or body of a call unless the change exists there.
+- **The rule is decided by the API.** The front end shows the result: who can be deleted comes in `can_delete`, never from
+  a calculation made here.
+- **`origo_token` is the name of the session cookie.** Changing it logs everybody out.
+- **State and city are stored by name**, not by the IBGE id.
+- **`ssr: false` stays.** Data loading and session rely on the browser; turning SSR on means rethinking both.
+- **Fictitious data in tests, screenshots and examples.** The repository is public.
 
 ## Stack
 
-Nuxt 4 (SPA), Vue 3, Pinia, TypeScript, Bootstrap 5, SweetAlert2, vue-multiselect e maska. Vitest com
-`@nuxt/test-utils`, ESLint (`@nuxt/eslint`), Prettier e Husky.
+Nuxt 4 (SPA), Vue 3, Pinia, TypeScript, Bootstrap 5, SweetAlert2, vue-multiselect and maska. Vitest with
+`@nuxt/test-utils`, ESLint (`@nuxt/eslint`), Prettier and Husky.
 
-## Estrutura de pastas
+## Folder structure
 
 ```
 app/
-  components/ClienteForm.vue  formulário de criar e editar cliente
-  composables/                usePlanos, useCliente, useLocalidades (IBGE)
-  layouts/default.vue         menu do topo
-  middleware/auth.global.ts   proteção das rotas
-  pages/                      index, login, register, clientes/*
-  plugins/api.ts              cliente HTTP da API ($api)
-  stores/auth.ts              sessão: token, usuário, login e logout
-  types/index.ts              formatos que a API devolve
-  utils/                      alertas e conversão do cliente para a API
-test/nuxt/                    testes; helpers/ tem a API falsa e os dados
+  components/ClientForm.vue   form to create and edit a client
+  composables/                usePlans, useClient, useLocations (IBGE)
+  layouts/default.vue         top menu
+  middleware/auth.global.ts   route protection
+  pages/                      index, login, register, clients/*
+  plugins/api.ts              API HTTP client ($api)
+  stores/auth.ts              session: token, user, login and logout
+  types/index.ts              formats the API returns
+  utils/                      alerts and conversion of the client for the API
+test/nuxt/                    tests; helpers/ has the fake API and the data
 ```
 
-## Comandos
+## Commands
 
-| Comando                                   | O que faz                                                              |
-| ----------------------------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`                             | Desenvolvimento em http://localhost:3000 (precisa da origo-api no ar)  |
-| `npm run lint`                            | ESLint e conferência do Prettier (`npm run lint:fix` corrige o ESLint) |
-| `npm run format:check` / `npm run format` | Prettier                                                               |
-| `npm run typecheck`                       | Tipos, incluindo os testes                                             |
-| `npm test`                                | Testes com cobertura mínima de 99%                                     |
-| `npm run coverage`                        | O mesmo, com relatório em `coverage/index.html`                        |
-| `npm run build` / `npm run start`         | Gera e sobe `.output/`                                                 |
+| Command                                   | What it does                                                   |
+| ----------------------------------------- | -------------------------------------------------------------- |
+| `npm run dev`                             | Development at http://localhost:3000 (needs origo-api running) |
+| `npm run lint`                            | ESLint and Prettier check (`npm run lint:fix` fixes ESLint)    |
+| `npm run format:check` / `npm run format` | Prettier                                                       |
+| `npm run typecheck`                       | Types, including the tests                                     |
+| `npm test`                                | Tests with a minimum coverage of 99%                           |
+| `npm run coverage`                        | The same, with a report at `coverage/index.html`               |
+| `npm run build` / `npm run start`         | Generates and starts `.output/`                                |
 
-Depois de criar componente ou composable, rode `npx nuxt prepare` se o lint ou os tipos não o encontrarem.
+After creating a component or composable, run `npx nuxt prepare` if lint or the types do not find it.
 
-## Lint, formatação e hooks
+## Lint, formatting and hooks
 
-- Limites do ESLint: 400 linhas por arquivo, 80 por função, complexidade 15. Em `app/`, `console` é erro.
-- `eslint.config.mjs` estende o que o Nuxt gera em `.nuxt/`. Sem `nuxt prepare` (roda no `npm install`) ele não abre.
-- Husky: `commit-msg` exige Conventional Commits, `pre-commit` roda lint-staged, `pre-push` roda lint, tipos e testes.
+- ESLint limits: 400 lines per file, 80 per function, complexity 15. In `app/`, `console` is an error.
+- `eslint.config.mjs` extends what Nuxt generates in `.nuxt/`. Without `nuxt prepare` (it runs on `npm install`) it does
+  not open.
+- Husky: `commit-msg` requires Conventional Commits, `pre-commit` runs lint-staged, `pre-push` runs lint, types and tests.
 
-## Git e publicação
+## Git and publishing
 
-- Branch principal: `master`. O trabalho vai em branch própria e entra por PR.
-- Commits em português, no formato `tipo: descrição`, com o motivo no corpo quando não for óbvio.
-- O projeto não tem publicação automática.
+- Main branch: `master`. Work goes on its own branch and gets in through a PR.
+- Commits in English, in the format `type: description`, with the reason in the body when it is not obvious.
+- The project has no automatic publishing.
 
-## Segurança
+## Security
 
-- `.env` não é versionado; `.env.example` lista as variáveis. Tudo em `runtimeConfig.public` chega ao navegador: nunca
-  ponha segredo ali.
-- Chamada à origo-api só por `$api`, que envia o token. Chamada a terceiros usa `$fetch` puro, para o token não vazar.
-- Não use `v-html` com dado da API.
+- `.env` is not versioned; `.env.example` lists the variables. Everything in `runtimeConfig.public` reaches the browser:
+  never put a secret there.
+- Calls to origo-api only through `$api`, which sends the token. Third-party calls use plain `$fetch`, so that the token
+  does not leak.
+- Do not use `v-html` with API data.
 
 ## Definition of Done
 
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` passam
-- [ ] Teste novo cobre sucesso, erro e borda
-- [ ] Tela alterada foi aberta em 1280x900 e 390x844, sem erro novo no console
-- [ ] Regra ou estrutura mudou? `README.md` e `docs/agents/` acompanharam
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass
+- [ ] New tests cover success, error and edge cases
+- [ ] The changed screen was opened at 1280x900 and 390x844, with no new error in the console
+- [ ] Did a rule or the structure change? `README.md` and `docs/agents/` followed
