@@ -216,3 +216,7 @@ public/                      static files
 test/nuxt/                   tests (one file per page or piece)
   helpers/                   fake API, sample data and session shortcuts
 ```
+
+## License
+
+[MIT](LICENSE).
